@@ -207,7 +207,7 @@ export function PatientHomePage() {
         </Link>
       </div>
 
-      {(latestVisit || activePrescriptions.length > 0) && (
+      {activePrescriptions.length > 0 && (
         <div style={{ marginBottom: 8 }}>
           <strong>Seus cuidados</strong>
         </div>
@@ -244,29 +244,6 @@ export function PatientHomePage() {
             <p className="hint" style={{ marginTop: 8, marginBottom: 0 }}>
               Esta classificação é apenas uma ferramenta de apoio. Não substitui avaliação profissional.
             </p>
-          </div>
-
-          {/* Bloco C — Orientações do dia */}
-          <div className="card" style={{ marginBottom: 16 }}>
-            <strong>Orientações do dia</strong>
-            {latestVisit.careInstructions.length === 0 ? (
-              <p style={{ marginTop: 4 }}>Nenhuma orientação registrada ainda</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
-                {latestVisit.careInstructions.map((instruction) => (
-                  <div key={instruction.id} className="care-card" style={{ marginBottom: 0 }}>
-                    <div className="care-card-header">
-                      <strong style={{ fontSize: 13.5 }}>🧴 {instruction.title}</strong>
-                      <span className="care-freq-pill">{instruction.timesPerDay}x ao dia</span>
-                    </div>
-                    <p className="care-description" style={{ marginTop: 6, marginBottom: 0, fontSize: 13 }}>{instruction.description}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-            <Link to="/patient/care" className="btn btn-secondary btn-block" style={{ marginTop: 12 }}>
-              Ver todos os cuidados
-            </Link>
           </div>
 
           {/* Atalho — a ativação de lembretes fica só na aba Cuidados (src/lib/reminders.ts). */}
