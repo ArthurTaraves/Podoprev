@@ -186,7 +186,6 @@ export function DashboardPage() {
       <div className="page-header">
         <div>
           <h1>Painel de ação</h1>
-          <p>O que precisa da sua atenção agora — não apenas uma lista de cadastros.</p>
         </div>
       </div>
 
