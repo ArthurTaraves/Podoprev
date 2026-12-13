@@ -14,6 +14,7 @@ import {
 import { describePanelEvolution } from '../domain/evolution';
 import { formatDateBR, todayIso } from '../lib/dates';
 import { matchesAttention, matchesSituation } from '../domain/patientFilters';
+import type { PatientListState } from './patients/PatientList';
 
 // Duas maiores pontuações do atendimento, como frase simples — a "explicação"
 // de por que o paciente está em destaque no grupo 1.
@@ -193,10 +194,10 @@ export function DashboardPage() {
         <button className="btn btn-primary" style={{ flex: '1 1 100%' }} onClick={() => navigate('/app/patients/new')}>
           + Cadastrar paciente
         </button>
-        <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => navigate('/app/patients')}>
+        <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => navigate('/app/patients', { state: { mode: 'anamnesis' } satisfies PatientListState })}>
           Iniciar nova anamnese
         </button>
-        <button className="btn btn-outline" style={{ flex: 1 }} onClick={() => navigate('/app/patients')}>
+        <button className="btn btn-outline" style={{ flex: 1 }} onClick={() => navigate('/app/patients', { state: { mode: 'report' } satisfies PatientListState })}>
           Gerar relatórios
         </button>
       </div>

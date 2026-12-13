@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { listPatients } from '../../firebase/patients';
 import { latestVisitByPatient, listVisitsByProfessional, previousVisitByPatient } from '../../firebase/visits';
@@ -21,6 +21,23 @@ import {
   type SituationFilter,
 } from '../../domain/patientFilters';
 import { todayIso } from '../../lib/dates';
+import { generatePatientReportFromList } from '../../lib/patientReport';
+import type { Patient } from '../../types';
+
+// Atalhos do Painel ("Iniciar nova anamnese" / "Gerar relatórios") chegam aqui
+// com este state na navegação. Sem ele (aba "Pacientes" da barra inferior), a
+// lista se comporta como sempre: tocar no paciente abre o prontuário. Como o modo
+// vem do location.state, qualquer navegação nova para /app/patients sem state
+// (ex.: tocar em "Pacientes" na barra) já volta ao comportamento normal.
+export type PatientListMode = 'report' | 'anamnesis';
+export interface PatientListState {
+  mode: PatientListMode;
+}
+
+const MODE_HINT: Record<PatientListMode, string> = {
+  report: 'Toque em um paciente para gerar o relatório em PDF.',
+  anamnesis: 'Escolha o paciente para iniciar a anamnese.',
+};
 
 // Indicador de descobribilidade (Onda 5): sinaliza, direto na lista, quais
 // pacientes têm um vínculo vindo de troca — com ou sem compartilhamento
@@ -31,6 +48,11 @@ type SwitchBadge = 'compartilhado' | 'nao_autorizado' | null;
 export function PatientListPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const stateMode = (location.state as Partial<PatientListState> | null)?.mode;
+  const mode: PatientListMode | null = stateMode === 'report' || stateMode === 'anamnesis' ? stateMode : null;
+  const [generatingReportId, setGeneratingReportId] = useState<string | null>(null);
+  const [reportError, setReportError] = useState('');
   // ?nivel= e ?situacao= abrem a lista já filtrada (ex.: cards de resumo do Painel).
   const [searchParams] = useSearchParams();
   const [statuses, setStatuses] = useState<PatientActionStatus[]>([]);
@@ -106,6 +128,27 @@ export function PatientListPage() {
     setSituationFilter('todos');
   }
 
+  async function handleSelectPatient(patient: Patient) {
+    if (mode === 'anamnesis') {
+      navigate(`/app/patients/${patient.id}/visits/new`);
+      return;
+    }
+    if (mode === 'report') {
+      if (!user || generatingReportId) return;
+      setGeneratingReportId(patient.id);
+      setReportError('');
+      try {
+        await generatePatientReportFromList(patient, user.uid);
+      } catch {
+        setReportError('Não foi possível gerar o relatório. Tente novamente.');
+      } finally {
+        setGeneratingReportId(null);
+      }
+      return;
+    }
+    navigate(`/app/patients/${patient.id}`);
+  }
+
   return (
     <div>
       <div className="page-header">
@@ -117,6 +160,13 @@ export function PatientListPage() {
           + Cadastrar paciente
         </button>
       </div>
+
+      {mode && (
+        <div className="info-banner" role="status" style={{ marginBottom: 14, fontSize: 14, flexDirection: 'column', alignItems: 'flex-start' }}>
+          <span>{generatingReportId ? 'Gerando relatório…' : MODE_HINT[mode]}</span>
+          {reportError && <span className="error-text" style={{ marginTop: 4 }}>{reportError}</span>}
+        </div>
+      )}
 
       <div className="filter-group">
         <div className="filter-group-label">Nível de atenção</div>
@@ -187,8 +237,9 @@ export function PatientListPage() {
                   padding: '12px 0',
                   borderBottom: index < filtered.length - 1 ? '1px solid var(--color-border)' : 'none',
                 }}
-                onClick={() => navigate(`/app/patients/${s.patient.id}`)}
-                onKeyDown={(e) => e.key === 'Enter' && navigate(`/app/patients/${s.patient.id}`)}
+                aria-busy={generatingReportId === s.patient.id}
+                onClick={() => handleSelectPatient(s.patient)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSelectPatient(s.patient)}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <strong>{s.patient.fullName}</strong>
