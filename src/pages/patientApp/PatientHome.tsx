@@ -245,19 +245,6 @@ export function PatientHomePage() {
               Esta classificação é apenas uma ferramenta de apoio. Não substitui avaliação profissional.
             </p>
           </div>
-
-          {/* Atalho — a ativação de lembretes fica só na aba Cuidados (src/lib/reminders.ts). */}
-          <Link
-            to="/patient/care"
-            className="card"
-            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 16, textDecoration: 'none', color: 'inherit' }}
-          >
-            <span style={{ fontSize: 14 }}>
-              🔔 <strong>Lembretes</strong>
-              <span className="hint" style={{ display: 'block', marginTop: 2 }}>Gerencie seus lembretes em Cuidados</span>
-            </span>
-            <span aria-hidden="true" style={{ fontSize: 18 }}>→</span>
-          </Link>
         </>
       ) : (
         <div className="card empty-state" style={{ marginBottom: 16 }}>
