@@ -198,7 +198,6 @@ export function AvailabilitySettingsPage() {
       <div className="page-header">
         <div>
           <h1>Minha disponibilidade</h1>
-          <p>Configure os dias e horários em que você atende. Isso ainda não é visível ao paciente nesta versão — é a base para o agendamento.</p>
         </div>
       </div>
 

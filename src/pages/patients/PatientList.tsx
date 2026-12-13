@@ -154,7 +154,6 @@ export function PatientListPage() {
       <div className="page-header">
         <div>
           <h1>Pacientes</h1>
-          <p>Ordenados por prioridade de atenção — quem precisa de ação aparece primeiro.</p>
         </div>
         <button className="btn btn-primary" onClick={() => navigate('/app/patients/new')}>
           + Cadastrar paciente
