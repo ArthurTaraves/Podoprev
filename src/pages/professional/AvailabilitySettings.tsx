@@ -362,7 +362,7 @@ export function AvailabilitySettingsPage() {
           <div className="form-grid">
             <div className="field">
               <label>Nome de exibição</label>
-              <input type="text" value={profile.displayName} onChange={(e) => updateProfile('displayName', e.target.value)} placeholder="Ex.: Dra. Ana Podóloga" />
+              <input type="text" value={profile.displayName} onChange={(e) => updateProfile('displayName', e.target.value)} placeholder="Ex.: Ana Souza" />
             </div>
             <div className="field">
               <label>Foto (URL, opcional)</label>

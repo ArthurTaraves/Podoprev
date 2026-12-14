@@ -51,7 +51,7 @@ export const DEMO_PROFESSIONAL_C_UID = 'demo-professional-c';
 
 export const demoProfessionalB: Professional = {
   uid: DEMO_PROFESSIONAL_B_UID,
-  name: 'Dr. Rafael Lima',
+  name: 'Rafael Lima',
   email: 'rafael.lima@podoprev.app',
   registrationNumber: 'DEMO-0001',
   createdAt: Date.now(),
@@ -59,7 +59,7 @@ export const demoProfessionalB: Professional = {
 
 export const demoProfessionalC: Professional = {
   uid: DEMO_PROFESSIONAL_C_UID,
-  name: 'Dra. Fernanda Alves',
+  name: 'Fernanda Alves',
   email: 'fernanda.alves@podoprev.app',
   registrationNumber: 'DEMO-0002',
   createdAt: Date.now(),
@@ -230,7 +230,7 @@ const patientLucia: Patient = {
   city: 'São Paulo',
   state: 'SP',
   profession: 'Aposentada',
-  notes: 'Vinculada anteriormente a Dr. Rafael Lima; trocou de profissional com compartilhamento de histórico autorizado.',
+  notes: 'Vinculada anteriormente a Rafael Lima; trocou de profissional com compartilhamento de histórico autorizado.',
   isActive: true,
   createdAt: timestampDaysAgo(200),
   updatedAt: timestampDaysAgo(60),
@@ -248,7 +248,7 @@ const patientFernando: Patient = {
   city: 'São Paulo',
   state: 'SP',
   profession: 'Motorista de aplicativo',
-  notes: 'Vinculado anteriormente a Dra. Fernanda Alves; optou por não compartilhar o histórico ao trocar de profissional.',
+  notes: 'Vinculado anteriormente a Fernanda Alves; optou por não compartilhar o histórico ao trocar de profissional.',
   isActive: true,
   createdAt: timestampDaysAgo(150),
   updatedAt: timestampDaysAgo(30),
@@ -411,7 +411,7 @@ export const demoVisits: Visit[] = [
   }),
 
   // Lúcia (Paciente 4 — trocou COM compartilhamento): 2 atendimentos antigos com
-  // Dr. Rafael Lima (profissional B) mostrando melhora, + 1 atendimento novo já
+  // Rafael Lima (profissional B) mostrando melhora, + 1 atendimento novo já
   // com o profissional atual (A) — evolução atravessa a troca (item 5).
   buildVisit({
     id: 'demo-visit-11',
@@ -455,7 +455,7 @@ export const demoVisits: Visit[] = [
   }),
 
   // Fernando (Paciente 5 — trocou SEM compartilhamento): 1 atendimento antigo com
-  // Dra. Fernanda Alves (profissional C, não visível para o profissional atual) +
+  // Fernanda Alves (profissional C, não visível para o profissional atual) +
   // 1 atendimento novo já com o profissional atual (A).
   buildVisit({
     id: 'demo-visit-14',
@@ -569,7 +569,7 @@ export const demoConsents: Consent[] = [
     agreed: true,
     agreedAt: timestampDaysAgo(20),
   },
-  // Lúcia: termos assinados na época em que era paciente de Dr. Rafael Lima (B) —
+  // Lúcia: termos assinados na época em que era paciente de Rafael Lima (B) —
   // continuam visíveis no perfil dela hoje, mesmo depois da troca (fan-out).
   {
     id: 'demo-consent-3',
@@ -591,7 +591,7 @@ export const demoConsents: Consent[] = [
     agreed: true,
     agreedAt: timestampDaysAgo(200),
   },
-  // Fernando: termos assinados na época em que era paciente de Dra. Fernanda Alves (C).
+  // Fernando: termos assinados na época em que era paciente de Fernanda Alves (C).
   {
     id: 'demo-consent-5',
     patientId: patientFernando.id,

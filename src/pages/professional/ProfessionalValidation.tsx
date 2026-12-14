@@ -132,7 +132,7 @@ export function ProfessionalValidationPage() {
           </div>
           <div className="field">
             <label>Nome profissional exibido</label>
-            <input type="text" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Ex.: Dra. Ana Podóloga" />
+            <input type="text" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Ex.: Ana Souza" />
           </div>
           <div className="form-grid">
             <div className="field">
