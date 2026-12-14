@@ -1,4 +1,5 @@
 import { RiskBadge } from '../../../components/ui/RiskBadge';
+import { UnansweredQuestions } from '../../../components/ui/UnansweredQuestions';
 import { RETURN_DESCRIPTION } from '../../../domain/returnSuggestion';
 import { ATTENTION_DISCLAIMER } from '../../../domain/riskScore';
 import { describeAttentionEvolution, describeScoreDiff, describeSignalListChange } from '../../../domain/evolution';
@@ -15,6 +16,8 @@ interface Props {
   onConductChange: (conduct: string) => void;
   previousVisit: Visit | null;
   hasCriticalAlert: boolean;
+  // Perguntas da anamnese sem resposta (calculadas na hora; não são salvas).
+  unansweredQuestions: string[];
 }
 
 const MEANING_TEXT: Record<RiskResult['level'], string> = {
@@ -56,6 +59,7 @@ export function StepResult({
   onConductChange,
   previousVisit,
   hasCriticalAlert,
+  unansweredQuestions,
 }: Props) {
   const hasPriorVisits = previousVisit !== null;
   const evolution = describeAttentionEvolution(risk.level, previousVisit?.risk.level ?? null);
@@ -127,6 +131,8 @@ export function StepResult({
           </div>
         )}
       </div>
+
+      <UnansweredQuestions questions={unansweredQuestions} />
 
       {/* Bloco B — O que isso significa */}
       <div className="card" style={{ marginBottom: 20 }}>

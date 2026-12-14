@@ -59,8 +59,7 @@ export function StepCareInstructions({ value, onChange, anamnesis, examSigns }: 
     <div>
       <h3>Orientações ao paciente</h3>
       <div className="info-banner">
-        Estas orientações aparecem para o paciente na aba Cuidados e podem virar lembretes. As sugestões abaixo são
-        automáticas, mas nada é incluído sozinho: você decide o que faz sentido para o caso.
+        Estas orientações aparecem para o paciente na aba Cuidados e podem virar lembretes.
       </div>
 
       {suggestions.length > 0 && (

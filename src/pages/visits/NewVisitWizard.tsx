@@ -10,6 +10,7 @@ import { emptyAlertChecklist, emptyAnamnesis, emptyExamSigns } from '../../domai
 import { calculateAge, calculateRiskScore } from '../../domain/riskScore';
 import { suggestReturnDate } from '../../domain/returnSuggestion';
 import { hasCriticalAlert } from '../../domain/alertChecklist';
+import { isDiabetesAnswered, listUnansweredQuestions } from '../../domain/unansweredQuestions';
 import { StepAnamnesis } from './steps/StepAnamnesis';
 import { StepSignals } from './steps/StepSignals';
 import { StepPhotos } from './steps/StepPhotos';
@@ -44,6 +45,8 @@ export function NewVisitWizard() {
   const [conduct, setConduct] = useState('');
   const [careInstructions, setCareInstructions] = useState<CareInstruction[]>([]);
   const [returnDateOverride, setReturnDateOverride] = useState<string | null>(null);
+  // Tentativas de sair da etapa 1 sem responder "Possui diabetes?" (ver StepAnamnesis).
+  const [requiredAttempt, setRequiredAttempt] = useState(0);
 
   useEffect(() => {
     if (!patientId || !user) return;
@@ -73,6 +76,11 @@ export function NewVisitWizard() {
   const returnDate = returnDateOverride ?? suggestedReturn;
 
   function goToStep(nextStep: number) {
+    // "Possui diabetes?" é obrigatória: sem resposta, a etapa 1 não avança.
+    if (step === 0 && nextStep > 0 && !isDiabetesAnswered(anamnesis)) {
+      setRequiredAttempt((n) => n + 1);
+      return;
+    }
     setStep(nextStep);
   }
 
@@ -132,7 +140,7 @@ export function NewVisitWizard() {
                 Pré-anamnese enviada pelo paciente foi carregada — revise antes de continuar.
               </div>
             )}
-            <StepAnamnesis value={anamnesis} onChange={setAnamnesis} />
+            <StepAnamnesis value={anamnesis} onChange={setAnamnesis} requiredAttempt={requiredAttempt} />
           </>
         )}
         {step === 1 && (
@@ -164,6 +172,7 @@ export function NewVisitWizard() {
             onConductChange={setConduct}
             previousVisit={previousVisit}
             hasCriticalAlert={hasCriticalAlert(checklist)}
+            unansweredQuestions={listUnansweredQuestions(anamnesis)}
           />
         )}
 

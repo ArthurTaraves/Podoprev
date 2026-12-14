@@ -1,9 +1,16 @@
+import { useEffect, useRef } from 'react';
 import type { Anamnesis, DiabetesData, RiskFactors } from '../../../types';
 import { YesNoToggle } from '../../../components/ui/YesNoToggle';
+import { DIABETES_QUESTION_LABELS as DL, MAIN_COMPLAINT_LABEL, MAIN_QUESTION_LABELS as ML, isDiabetesAnswered } from '../../../domain/unansweredQuestions';
 
 interface Props {
   value: Anamnesis;
   onChange: (value: Anamnesis) => void;
+  // Quantas vezes o usuário tentou avançar/enviar sem responder "Possui diabetes?"
+  // (a única pergunta obrigatória). 0 ou ausente = nunca tentou: o formulário fica
+  // exatamente como sempre. A cada nova tentativa sem resposta, a pergunta ganha
+  // contorno vermelho e a tela rola até ela; o contorno some ao responder.
+  requiredAttempt?: number;
 }
 
 const RISK_FACTOR_LABELS: { key: keyof RiskFactors; label: string }[] = [
@@ -21,7 +28,18 @@ const RISK_FACTOR_LABELS: { key: keyof RiskFactors; label: string }[] = [
   { key: 'lowMobility', label: 'Baixa mobilidade' },
 ];
 
-export function StepAnamnesis({ value, onChange }: Props) {
+export function StepAnamnesis({ value, onChange, requiredAttempt = 0 }: Props) {
+  const diabetesRef = useRef<HTMLDivElement>(null);
+  const diabetesMissing = requiredAttempt > 0 && !isDiabetesAnswered(value);
+
+  // Rola só a cada nova tentativa (mudança do contador), não a cada tecla digitada.
+  useEffect(() => {
+    if (requiredAttempt > 0 && !isDiabetesAnswered(value)) {
+      diabetesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requiredAttempt]);
+
   function set<K extends keyof Anamnesis>(key: K, v: Anamnesis[K]) {
     onChange({ ...value, [key]: v });
   }
@@ -37,11 +55,11 @@ export function StepAnamnesis({ value, onChange }: Props) {
       <h3>Anamnese podológica</h3>
 
       <div className="field">
-        <label>Queixa principal</label>
+        <label>{MAIN_COMPLAINT_LABEL}</label>
         <textarea value={value.mainComplaint} onChange={(e) => set('mainComplaint', e.target.value)} />
       </div>
 
-      <YesNoToggle label="Dor nos pés?" value={value.hasPain} onChange={(v) => set('hasPain', v)} />
+      <YesNoToggle label={ML.hasPain} value={value.hasPain} onChange={(v) => set('hasPain', v)} />
 
       {value.hasPain === 'sim' && (
         <div className="form-grid">
@@ -67,18 +85,18 @@ export function StepAnamnesis({ value, onChange }: Props) {
       )}
 
       <YesNoToggle
-        label="Usa calçado fechado por muitas horas?"
+        label={ML.wearsClosedShoesLongHours}
         value={value.wearsClosedShoesLongHours}
         onChange={(v) => set('wearsClosedShoesLongHours', v)}
       />
       <YesNoToggle
-        label="Realiza atividade física?"
+        label={ML.practicesPhysicalActivity}
         value={value.practicesPhysicalActivity}
         onChange={(v) => set('practicesPhysicalActivity', v)}
       />
-      <YesNoToggle label="Já teve feridas nos pés?" value={value.hadFootWoundsBefore} onChange={(v) => set('hadFootWoundsBefore', v)} />
+      <YesNoToggle label={ML.hadFootWoundsBefore} value={value.hadFootWoundsBefore} onChange={(v) => set('hadFootWoundsBefore', v)} />
       <YesNoToggle
-        label="Já fez tratamento podológico antes?"
+        label={ML.hadPodiatricTreatmentBefore}
         value={value.hadPodiatricTreatmentBefore}
         onChange={(v) => set('hadPodiatricTreatmentBefore', v)}
       />
@@ -86,7 +104,13 @@ export function StepAnamnesis({ value, onChange }: Props) {
       <hr style={{ margin: '24px 0', border: 'none', borderTop: '1px solid var(--color-border)' }} />
 
       <h3>Diabetes</h3>
-      <YesNoToggle label="Possui diabetes?" value={value.diabetes.hasDiabetes} onChange={(v) => setDiabetes('hasDiabetes', v)} />
+      <YesNoToggle
+        ref={diabetesRef}
+        label={DL.hasDiabetes}
+        value={value.diabetes.hasDiabetes}
+        onChange={(v) => setDiabetes('hasDiabetes', v)}
+        invalid={diabetesMissing}
+      />
 
       {value.diabetes.hasDiabetes === 'sim' && (
         <div className="card" style={{ background: 'var(--color-secondary-light)', border: 'none', marginBottom: 16 }}>
@@ -106,20 +130,20 @@ export function StepAnamnesis({ value, onChange }: Props) {
             </div>
           </div>
 
-          <YesNoToggle label="Faz acompanhamento médico?" value={value.diabetes.hasMedicalFollowUp} onChange={(v) => setDiabetes('hasMedicalFollowUp', v)} />
-          <YesNoToggle label="Usa medicação?" value={value.diabetes.usesMedication} onChange={(v) => setDiabetes('usesMedication', v)} />
-          <YesNoToggle label="Já teve ferida nos pés?" value={value.diabetes.hadFootWound} onChange={(v) => setDiabetes('hadFootWound', v)} />
-          <YesNoToggle label="Já teve amputação?" value={value.diabetes.hadAmputation} onChange={(v) => setDiabetes('hadAmputation', v)} />
-          <YesNoToggle label="Sente formigamento nos pés?" value={value.diabetes.hasTingling} onChange={(v) => setDiabetes('hasTingling', v)} />
-          <YesNoToggle label="Sente dormência nos pés?" value={value.diabetes.hasNumbness} onChange={(v) => setDiabetes('hasNumbness', v)} />
-          <YesNoToggle label="Percebe alteração de cor nos pés?" value={value.diabetes.hasColorChange} onChange={(v) => setDiabetes('hasColorChange', v)} />
+          <YesNoToggle label={DL.hasMedicalFollowUp} value={value.diabetes.hasMedicalFollowUp} onChange={(v) => setDiabetes('hasMedicalFollowUp', v)} />
+          <YesNoToggle label={DL.usesMedication} value={value.diabetes.usesMedication} onChange={(v) => setDiabetes('usesMedication', v)} />
+          <YesNoToggle label={DL.hadFootWound} value={value.diabetes.hadFootWound} onChange={(v) => setDiabetes('hadFootWound', v)} />
+          <YesNoToggle label={DL.hadAmputation} value={value.diabetes.hadAmputation} onChange={(v) => setDiabetes('hadAmputation', v)} />
+          <YesNoToggle label={DL.hasTingling} value={value.diabetes.hasTingling} onChange={(v) => setDiabetes('hasTingling', v)} />
+          <YesNoToggle label={DL.hasNumbness} value={value.diabetes.hasNumbness} onChange={(v) => setDiabetes('hasNumbness', v)} />
+          <YesNoToggle label={DL.hasColorChange} value={value.diabetes.hasColorChange} onChange={(v) => setDiabetes('hasColorChange', v)} />
           <YesNoToggle
-            label="Percebe alteração de temperatura nos pés?"
+            label={DL.hasTemperatureChange}
             value={value.diabetes.hasTemperatureChange}
             onChange={(v) => setDiabetes('hasTemperatureChange', v)}
           />
           <YesNoToggle
-            label="Tem dificuldade de cicatrização?"
+            label={DL.hasHealingDifficulty}
             value={value.diabetes.hasHealingDifficulty}
             onChange={(v) => setDiabetes('hasHealingDifficulty', v)}
           />

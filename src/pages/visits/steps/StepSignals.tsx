@@ -23,7 +23,6 @@ export function StepSignals({ examSigns, onExamSignsChange, checklist, onCheckli
   return (
     <div>
       <h3>Sinais observados</h3>
-      <p className="hint">Estrutura fixa do sistema — marque o que foi observado no exame ou relatado pelo paciente. Sem mapeamento visual complexo: um checklist simples já alimenta a classificação.</p>
 
       <div className="form-grid">
         {SIGN_LABELS.map(({ key, label }) => (

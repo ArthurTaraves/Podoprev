@@ -4,6 +4,8 @@ import { NoProfessionalCard } from '../../components/NoProfessionalCard';
 import { createPreAnamnesis, getPreAnamnesisForPatient, updatePreAnamnesisAnswers } from '../../firebase/preAnamnesis';
 import { emptyAnamnesis } from '../../domain/factories';
 import { StepAnamnesis } from '../visits/steps/StepAnamnesis';
+import { UnansweredQuestions } from '../../components/ui/UnansweredQuestions';
+import { isDiabetesAnswered, listUnansweredQuestions } from '../../domain/unansweredQuestions';
 import type { Anamnesis, PreAnamnesis } from '../../types';
 import { formatDateBR } from '../../lib/dates';
 import { assertOnline, useReloadOnReconnect, type LoadStatus } from '../../lib/network';
@@ -18,6 +20,8 @@ export function PatientPreAnamnesisPage() {
   const [viewMode, setViewMode] = useState<ViewMode>('summary');
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [saving, setSaving] = useState(false);
+  // Tentativas de enviar sem responder "Possui diabetes?" (ver StepAnamnesis).
+  const [requiredAttempt, setRequiredAttempt] = useState(0);
   const { online, reloadKey, retry } = useReloadOnReconnect();
 
   useEffect(() => {
@@ -44,25 +48,36 @@ export function PatientPreAnamnesisPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [patientAccount, reloadKey]);
 
-  function startFilling() {
-    setDraft(emptyAnamnesis());
+  function openForm(anamnesis: Anamnesis) {
+    setDraft(anamnesis);
+    setRequiredAttempt(0); // formulário reaberto começa sem contorno vermelho
     setViewMode('form');
+  }
+
+  function startFilling() {
+    openForm(emptyAnamnesis());
   }
 
   function startEditing() {
     if (!pre) return;
-    setDraft(pre.anamnesis);
-    setViewMode('form');
+    openForm(pre.anamnesis);
   }
 
   function viewAnswers() {
     if (!pre) return;
-    setDraft(pre.anamnesis);
-    setViewMode('form');
+    openForm(pre.anamnesis);
+  }
+
+  // "Possui diabetes?" é obrigatória para enviar ou salvar alterações.
+  function blockIfDiabetesMissing(): boolean {
+    if (isDiabetesAnswered(draft)) return false;
+    setRequiredAttempt((n) => n + 1);
+    return true;
   }
 
   async function handleSubmitNew() {
     if (!patientAccount) return;
+    if (blockIfDiabetesMissing()) return;
     setSaving(true);
     try {
       const id = await createPreAnamnesis({
@@ -88,6 +103,7 @@ export function PatientPreAnamnesisPage() {
 
   async function handleSubmitEdit() {
     if (!pre) return;
+    if (blockIfDiabetesMissing()) return;
     setSaving(true);
     try {
       await updatePreAnamnesisAnswers(pre.id, draft);
@@ -130,8 +146,10 @@ export function PatientPreAnamnesisPage() {
         )}
 
         <div style={readOnly ? { pointerEvents: 'none', opacity: 0.75 } : undefined}>
-          <StepAnamnesis value={draft} onChange={setDraft} />
+          <StepAnamnesis value={draft} onChange={setDraft} requiredAttempt={requiredAttempt} />
         </div>
+
+        {!readOnly && <UnansweredQuestions questions={listUnansweredQuestions(draft)} style={{ marginTop: 16, marginBottom: 0 }} />}
 
         <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
           <button type="button" className="btn btn-outline" onClick={() => setViewMode('summary')}>
