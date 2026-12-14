@@ -59,9 +59,8 @@ export function StepCareInstructions({ value, onChange, anamnesis, examSigns }: 
     <div>
       <h3>Orientações ao paciente</h3>
       <div className="info-banner">
-        Estas orientações aparecem no app do paciente como "cuidados do dia" e viram lembretes no celular
-        (quantidade de vezes ao dia definida abaixo). Adicione manualmente ou a partir das sugestões automáticas
-        abaixo — nada é incluído sozinho, você decide o que faz sentido para o caso.
+        Estas orientações aparecem para o paciente na aba Cuidados e podem virar lembretes. As sugestões abaixo são
+        automáticas, mas nada é incluído sozinho: você decide o que faz sentido para o caso.
       </div>
 
       {suggestions.length > 0 && (

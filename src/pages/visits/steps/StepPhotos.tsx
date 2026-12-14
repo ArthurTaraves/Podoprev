@@ -72,15 +72,10 @@ export function StepPhotos({ patientId, visitId, professionalId, hasImageConsent
   return (
     <div>
       <h3>Registro de fotos</h3>
-      <div className="info-banner">
-        As imagens serão utilizadas exclusivamente para acompanhamento podológico e registro da evolução do
-        tratamento, mediante consentimento do paciente.
-      </div>
 
       {!isStorageConfigured && (
         <div className="info-banner">
-          Armazenamento em nuvem de fotos não está ativado neste projeto (exige plano pago do Firebase). As fotos
-          anexadas abaixo ficam disponíveis apenas nesta sessão do navegador.
+          Nesta versão, as fotos ficam disponíveis apenas durante a sessão de uso.
         </div>
       )}
 

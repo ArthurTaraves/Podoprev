@@ -31,7 +31,7 @@ const FOLLOWUP_TEXT: Record<RiskResult['level'], string> = {
 
 function recommendedAction(risk: RiskResult, hasPriorVisits: boolean, hasCriticalAlert: boolean, returnDate: string): string {
   if (risk.level === 'alto' && hasCriticalAlert) {
-    return 'Atenção: sinais de alerta identificados. Oriente o paciente a buscar avaliação com profissional de saúde habilitado caso os sintomas persistam ou piorem.';
+    return 'Sinais de alerta registrados. Avalie a necessidade de encaminhamento e reforce com o paciente a procurar atendimento caso os sintomas persistam ou piorem.';
   }
   if (risk.level === 'alto') {
     return 'Retorno recomendado em 7 a 15 dias. Monitorar evolução dos fatores identificados.';
@@ -166,8 +166,6 @@ export function StepResult({
         <label>Conduta / observações do podólogo</label>
         <textarea value={conduct} onChange={(e) => onConductChange(e.target.value)} placeholder="Orientações, procedimentos realizados, encaminhamentos…" />
       </div>
-
-      <p className="disclaimer">{ATTENTION_DISCLAIMER}</p>
     </div>
   );
 }

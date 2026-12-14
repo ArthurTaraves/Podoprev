@@ -52,7 +52,7 @@ export function StepSignals({ examSigns, onExamSignsChange, checklist, onCheckli
       <hr style={{ margin: '24px 0', border: 'none', borderTop: '1px solid var(--color-border)' }} />
 
       <h3>Sinais de alerta</h3>
-      <p className="hint">Se algum item crítico abaixo for marcado, o sistema recomenda orientar o paciente a buscar avaliação com profissional de saúde habilitado.</p>
+      <p className="hint">Os itens marcados aqui ficam registrados como sinal de alerta no prontuário e no relatório.</p>
 
       <div className="form-grid">
         {ALERT_CHECKLIST_LABELS.map(({ key, label }) => (
@@ -65,8 +65,7 @@ export function StepSignals({ examSigns, onExamSignsChange, checklist, onCheckli
 
       {alert && (
         <div className="alert-banner" style={{ marginTop: 16 }}>
-          Atenção: sinal de alerta identificado. Recomenda-se orientar o paciente a buscar avaliação com
-          profissional de saúde habilitado.
+          Sinal de alerta registrado neste atendimento. Avalie a necessidade de encaminhamento.
         </div>
       )}
     </div>

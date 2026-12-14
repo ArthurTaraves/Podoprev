@@ -355,7 +355,7 @@ export function PatientRecordPage() {
                       </div>
                       <RiskBadge level={visit.risk.level} />
                     </div>
-                    {visit.hasCriticalAlert && <div className="alert-banner" style={{ marginTop: 10 }}>Sinal de alerta identificado neste atendimento.</div>}
+                    {visit.hasCriticalAlert && <div className="alert-banner" style={{ marginTop: 10 }}>Sinal de alerta registrado neste atendimento.</div>}
                     <p style={{ marginTop: 8 }}>
                       <strong>Nível de atenção:</strong> {visit.risk.score} pontos · <strong>Retorno sugerido:</strong>{' '}
                       {formatDateBR(visit.returnDate)}
