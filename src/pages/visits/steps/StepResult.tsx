@@ -69,7 +69,6 @@ export function StepResult({
   return (
     <div>
       <h3>Nível de atenção</h3>
-      <p className="hint">🔒 Calculado automaticamente pelo sistema a partir da anamnese e dos sinais observados — esta parte não é editável.</p>
 
       <div className="card" style={{ textAlign: 'center', marginBottom: 20 }}>
         <div style={{ fontSize: 42, fontWeight: 700 }}>{risk.score} pontos</div>
