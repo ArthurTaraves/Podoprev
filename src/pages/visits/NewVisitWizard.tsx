@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { v4 as uuid } from 'uuid';
 import { useAuth } from '../../context/AuthContext';
@@ -18,6 +18,14 @@ import { StepCareInstructions } from './steps/StepCareInstructions';
 import { StepResult } from './steps/StepResult';
 
 const STEPS = ['Anamnese', 'Sinais observados', 'Fotos', 'Orientações', 'Resultado'];
+
+// O que rola depende da largura (ver index.css): abaixo de 600px é a própria
+// janela; a partir de 600px (moldura de celular com altura fixa) é o
+// `.mobile-content` do MobileShell. Zera os dois, sem animação.
+function scrollWizardToTop(from: HTMLElement | null) {
+  from?.closest('.mobile-content')?.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
 
 export function NewVisitWizard() {
   const { id: patientId } = useParams();
@@ -47,6 +55,19 @@ export function NewVisitWizard() {
   const [returnDateOverride, setReturnDateOverride] = useState<string | null>(null);
   // Tentativas de sair da etapa 1 sem responder "Possui diabetes?" (ver StepAnamnesis).
   const [requiredAttempt, setRequiredAttempt] = useState(0);
+
+  // Ao trocar de etapa (avançar ou voltar), a nova etapa abre no topo. Compara com
+  // a última etapa vista em vez de um "primeira renderização", para não rolar na
+  // montagem (nem na montagem dupla do StrictMode). Um "Continuar" bloqueado pelo
+  // diabetes não muda `step`, então não chega aqui e a rolagem até a pergunta
+  // (StepAnamnesis) segue igual.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const lastStepRef = useRef(step);
+  useEffect(() => {
+    if (lastStepRef.current === step) return;
+    lastStepRef.current = step;
+    scrollWizardToTop(rootRef.current);
+  }, [step]);
 
   useEffect(() => {
     if (!patientId || !user) return;
@@ -116,7 +137,7 @@ export function NewVisitWizard() {
   if (!patient || !patientId) return <p>Paciente não encontrado.</p>;
 
   return (
-    <div>
+    <div ref={rootRef}>
       <div className="page-header">
         <div>
           <h1>Novo atendimento</h1>
